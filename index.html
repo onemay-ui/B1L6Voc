@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#DFF3FF">
-<title>B1 L6 單字句子大冒險</title>
+<title>單字句子大冒險</title>
 <style>
 :root{
   --ink:#2B2B3A; --sub:#6B6F85; --bg:#DFF3FF; --card:#fff;
@@ -151,20 +151,21 @@ mark.hl{background:linear-gradient(transparent 28%,#FFE55C 28%,#FFE55C 92%,trans
 .bp{position:absolute;left:50%;top:38%;font-size:26px;animation:bp 1s ease-out forwards}
 
 /* RESULT / REPORT */
-#result,#report{gap:12px;overflow-y:auto;padding-bottom:6px}
+#result,#report{gap:8px;overflow-y:auto;padding-bottom:6px}
 #result>*,#report>*,#home>*{flex-shrink:0}
 .rtop{display:flex;align-items:center;gap:10px;justify-content:center}
 .rtop h2{margin:0;font-size:26px}
 .stars{font-size:40px;letter-spacing:4px;text-align:center}
 .tmsg{background:#FFF3B8;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:800;text-align:center}
 .rcard{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
-.rcard h3{margin:0;background:var(--ink);color:#fff;padding:8px 14px;font-size:17px}
-.rcard .rows{padding:8px 14px 12px}
-.rr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:2px dashed #E2E4EE;font-size:16px}
+.rcard h3{margin:0;background:var(--ink);color:#fff;padding:6px 14px;font-size:16px}
+.rcard .rows{padding:4px 14px 8px}
+.rr{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:2px dashed #E2E4EE;font-size:15px;line-height:1.3}
 .rr:last-child{border-bottom:0}
 .rr span{color:var(--sub)}
 .rr b{text-align:right}
-.sec-t{font-weight:900;font-size:15px;color:#3F6FE0;margin-top:6px}
+.sec-t{font-weight:900;font-size:14px;color:#3F6FE0;margin-top:4px}
+.rr small{font-size:12.5px;color:var(--sub)}
 .code{font-family:var(--en);letter-spacing:2px}
 .weak{font-size:15px;text-align:left;margin-top:6px;color:var(--ink)}
 .weak .en{font-family:var(--en);font-weight:800}
@@ -219,7 +220,7 @@ mark.hl{background:linear-gradient(transparent 28%,#FFE55C 28%,#FFE55C 92%,trans
 
   <section id="reg" class="screen">
     <div class="mas idle" id="regmas"></div>
-    <h1>單字句子大冒險<br><small style="font-size:16px;font-weight:700;color:var(--sub)">Lesson 6 · You Can Do It!</small></h1>
+    <h1>單字句子大冒險<br><small id="regsub" style="font-size:16px;font-weight:700;color:var(--sub)"></small></h1>
     <label class="field">班級<input id="fCls" autocomplete="off" placeholder="例:輪機一A"></label>
     <div class="row2">
       <label class="field">座號<input id="fSeat" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="例:12"></label>
@@ -253,7 +254,7 @@ mark.hl{background:linear-gradient(transparent 28%,#FFE55C 28%,#FFE55C 92%,trans
   <section id="result" class="screen"></section>
 
   <section id="dex" class="screen">
-    <div class="dtop"><button class="sq" id="dback" aria-label="返回">←</button><h2>塗鴉畫具圖鑑 <span id="dcount"></span></h2><span class="badge">🪙 <span id="dcoin">0</span></span></div>
+    <div class="dtop"><button class="sq" id="dback" aria-label="返回">←</button><h2><span id="dname"></span> <span id="dcount"></span></h2><span class="badge">🪙 <span id="dcoin">0</span></span></div>
     <div class="tmsg" style="font-size:15px;padding:6px 10px" id="dhint"></div>
     <div id="dgrid"></div>
   </section>
@@ -264,10 +265,25 @@ mark.hl{background:linear-gradient(transparent 28%,#FFE55C 28%,#FFE55C 92%,trans
 
 <script>
 /* ========================================================================
-   資料區(換月考範圍只改這裡)
-   欄位:[課, 類型(w單字/p片語), 中文, 語塊(用|分成4~5塊), 句子中文, 答案, [干擾選項x2]]
+   教學網頁模板 · 圖鑑版(單字聽寫 / 句子重組 / 例句選擇 / 錯題回收 + 複習區 + 成績單 + 圖鑑)
+   換一課只改「DATA START」到「DATA END」之間,下面的程式不要動。要改的項目:
+   1. THEME   課名、存檔鍵(key 每一課必須不同)、圖鑑名稱與稱呼(thing)
+   2. DATA    例句題庫:[課, 類型(w單字/p片語), 中文, 語塊(用|分成3~5塊), 句子中文, 答案, [干擾選項x2]]
+              答案要完整出現在句子裡(大小寫可不同);句首的答案寫成大寫(如 "As a result")
+              單字(w)會出現在第 1 關聽寫(補母音),片語(p)只出現在第 2、3 關
+   3. COMP    圖鑑項目:[英文名, 中文, 英文說明, 中文說明, SVG 圖]。圖鑑主題依課文挑(不可涉及宗教)
+   4. REVIEW  複習卡:{t:v/n/a/p, en, zh, forms, ex:DATA題號(0起算)}。同字不同詞性各做一張
    ======================================================================== */
-const UNLOCK_COST=8;   // 解開一個畫具需要的金幣
+/* === DATA START === */
+const THEME={
+  title:"B1 L6 單字句子大冒險",
+  lessonTag:"B1 · Lesson 6",
+  lessonName:"You Can Do It!",
+  key:"b1_l6_v1",            // 存檔鍵,每一課要不同,否則成績與圖鑑會混在一起
+  codexName:"塗鴉畫具圖鑑",   // 圖鑑標題
+  thing:"畫具"                // 鎖住的圖鑑項目怎麼稱呼(神祕○○、解鎖○○)
+};
+const UNLOCK_COST=8;   // 解開一個圖鑑項目需要的金幣
 const DATA=[
 /* ---- L6 單字 ---- */
 [6,"w","感到無聊的(形)","The kids were bored|with doing homework|all day|and wanted|to go outside.","孩子們對於整天做功課感到很無聊，想要出門去。","bored",["boring","borrowed"]],
@@ -302,7 +318,7 @@ const DATA=[
 [6,"p","充分利用","Make the most of|your vacation|by helping others|and learning|new things.","藉由幫助他人與學習新事物來充分利用你的假期。","Make the most of",["Take care of","Make sure of"]]
 ];
 
-/* ---- 塗鴉畫具圖鑑(30 項,對應課文 Joe 的塗鴉牆)。圖是簡化示意圖,輪廓用 CSS 把圖塗黑 ---- */
+/* ---- 圖鑑(本課:塗鴉畫具,對應課文 Joe 的塗鴉牆)。圖是簡化示意圖,鎖住時用 CSS 把圖塗黑,所以輪廓要清楚 ---- */
 const svg=s=>'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+s+'</svg>';
 const pencil=(c,tip)=>svg('<g transform="rotate(40 32 32)"><rect x="26" y="8" width="12" height="38" fill="'+c+'" stroke="#2B2B3A" stroke-width="1.5"/><rect x="26" y="4" width="12" height="6" rx="2" fill="#FF8FB1" stroke="#2B2B3A" stroke-width="1.5"/><rect x="26" y="10" width="12" height="4" fill="#B9C3CE"/><polygon points="26,46 38,46 32,58" fill="#F3D2A2" stroke="#2B2B3A" stroke-width="1.5"/><polygon points="29.5,53 34.5,53 32,58" fill="'+tip+'"/></g>');
 const spiral=()=>{let s='';for(let y=14;y<=50;y+=8)s+='<circle cx="14" cy="'+y+'" r="2.6" fill="#fff" stroke="#6C7787" stroke-width="1.5"/>';return s;};
@@ -403,6 +419,7 @@ const REVIEW=[
 {t:"p",en:"in the end",zh:"最後",forms:[],ex:27},
 {t:"p",en:"make the most of",zh:"充分利用",forms:[],ex:28}
 ];
+/* === DATA END === */
 </script>
 <script>
 /* ========================================================================
@@ -439,7 +456,8 @@ const WORDS=ITEMS.filter(i=>i.k==="w");
 const COMPS=COMP.map((c,i)=>({id:i,en:c[0],zh:c[1],de:c[2],dz:c[3],svg:c[4]}));
 
 /* ---------- 儲存(手機瀏覽器,可能被清掉) ---------- */
-const KEY="b1_l6_v1";
+const KEY=THEME.key;
+document.title=THEME.title;$("#regsub").textContent=THEME.lessonTag+" · "+THEME.lessonName;
 let db={v:2,last:null,profiles:{},set:{sound:true,vib:true}};
 try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.profiles)db=Object.assign(db,r);}catch(e){}
 db.set=db.set||{sound:true,vib:true};
@@ -550,7 +568,7 @@ const starsOf=n=>"⭐".repeat(n||0)+"☆".repeat(3-(n||0));
 function renderHome(){
   const h=$("#home"),canOpen=P.coins>=UNLOCK_COST;
   h.innerHTML=
-   '<div class="ltitle"><small>B1 · Lesson 6</small><b lang="en">You Can Do It!</b></div>'+
+   '<div class="ltitle"><small>'+esc(THEME.lessonTag)+'</small><b lang="en">'+esc(THEME.lessonName)+'</b></div>'+
    '<div class="hhead"><div class="mas idle" id="hmas"></div><div class="hi"><b>嗨，'+esc(P.name)+'！</b><small>'+esc(P.cls)+'　'+esc(P.seat)+' 號</small></div>'+
    '<span class="badge">🪙 '+P.coins+'</span></div>'+
    '<button class="lv" id="gRev" style="background:#FFF3B8"><span class="e">📖</span><span class="t"><b>單字片語複習</b><small>動詞・名詞・形容詞・片語，先看再玩</small></span><span class="s">'+REVIEW.length+'</span></button>'+
@@ -833,7 +851,7 @@ function cardHTML(run){
     (run?'<div class="sec-t">這一關</div>'+row(LV[run.lvl].name,run.ok+" / "+run.n+" 題")+row("用時",fmtDur(run.ms))+row("本關金幣","🪙 +"+run.coins):'')+
     '<div class="sec-t">三關成績(最佳)</div>'+lvRows()+
     '<div class="sec-t">今天</div>'+row("答對",tOk+" / "+tN+" 題")+row("練習時間",fmtDur(tMs))+
-    '<div class="sec-t">累計</div>'+row("總練習時間",fmtDur(P.totalMs))+row("金幣","🪙 "+P.coins)+row("圖鑑","📖 "+P.unlocked.length+" / "+COMPS.length)+
+    '<div class="sec-t">累計</div>'+row("金幣・圖鑑","🪙 "+P.coins+"　📖 "+P.unlocked.length+" / "+COMPS.length)+
     row("驗證碼",'<span class="code">'+code+'</span>')+'</div></div>';
 }
 function endLevel(){
@@ -853,7 +871,7 @@ function endLevel(){
     cardHTML(run)+
     (weak?'<div class="card weak"><b>下次先看看這幾個：</b>'+weak+'</div>':'')+
     '<div style="text-align:center;font-size:15px;color:var(--sub)">📸 可以截圖上面的紀錄卡給老師</div>'+
-    (canOpen?'<button class="btn pulse" id="rDex">🔓 你有 '+P.coins+' 枚金幣，去解鎖畫具！</button>':'')+
+    (canOpen?'<button class="btn pulse" id="rDex">🔓 你有 '+P.coins+' 枚金幣，去解鎖'+THEME.thing+'！</button>':'')+
     (lv<3?'<button class="btn go" id="rNext">下一關：第 '+(lv+1)+' 關 →</button>':lv===3?(wrongItems().length?'<button class="btn go" id="rNext">♻️ 去錯題回收（'+wrongItems().length+' 題）</button>':'<button class="btn go" id="rNext">🎉 全部完成！回首頁</button>'):'<button class="btn go" id="rNext">'+(wrongItems().length?'還有 '+wrongItems().length+' 題，再回收一次 →':'🎉 錯題清空！回首頁')+'</button>')+
     (lv===4?'':'<button class="btn sec" id="rAgain">再玩一次這一關</button>')+
     '<button class="link" id="rHome">回首頁</button>';
@@ -865,9 +883,9 @@ function endLevel(){
   show("result");$("#result").scrollTop=0;
 }
 function renderReport(){
-  $("#report").innerHTML='<div class="rtop"><h2>📋 我的成績單</h2></div>'+cardHTML(null)+
-   '<div style="text-align:center;font-size:15px;color:var(--sub)">📸 截圖這個畫面給老師。驗證碼只是提醒，請誠實練習喔！</div>'+
-   '<button class="btn sec" id="repBack">← 回首頁</button>';
+  $("#report").innerHTML='<div class="rtop"><h2 style="font-size:22px">📋 我的成績單</h2></div>'+cardHTML(null)+
+   '<div style="text-align:center;font-size:14px;color:var(--sub)">📸 截圖給老師・驗證碼請誠實練習</div>'+
+   '<button class="btn sec" id="repBack" style="min-height:48px">← 回首頁</button>';
   $("#repBack").onclick=()=>{renderHome();show("home");};
 }
 
@@ -875,9 +893,9 @@ function renderReport(){
 function openDex(){renderDex();show("dex");}
 $("#dback").onclick=()=>{$("#modal").classList.remove("on");renderHome();show("home");};
 function renderDex(){
-  $("#dcount").textContent=P.unlocked.length+"/"+COMPS.length;
+  $("#dname").textContent=THEME.codexName;$("#dcount").textContent=P.unlocked.length+"/"+COMPS.length;
   $("#dcoin").textContent=P.coins;
-  $("#dhint").textContent="答對一題 +1 🪙，解開一個畫具要 "+UNLOCK_COST+" 🪙。點一下神祕畫具試試看！";
+  $("#dhint").textContent="答對一題 +1 🪙，解開一個"+THEME.thing+"要 "+UNLOCK_COST+" 🪙。點一下神祕"+THEME.thing+"試試看！";
   $("#dgrid").innerHTML=COMPS.map((c,i)=>{
     const open=P.unlocked.indexOf(c.id)>=0;
     return '<button class="dc '+(open?'open':'lock')+'" data-i="'+i+'"><span class="no">#'+pad(i+1)+'</span><div class="ic">'+c.svg+'</div>'+
@@ -906,7 +924,7 @@ function openComp(i,btn){
   };
   $("#modal").classList.add("on");
   if(open){paintOpen();return;}
-  info.innerHTML='<h3>? ? ?</h3><p lang="zh-Hant">神祕畫具 #'+pad(i+1)+'<br>用 '+UNLOCK_COST+' 枚金幣解開它！</p>';
+  info.innerHTML='<h3>? ? ?</h3><p lang="zh-Hant">神祕'+THEME.thing+' #'+pad(i+1)+'<br>用 '+UNLOCK_COST+' 枚金幣解開它！</p>';
   act.innerHTML='<button class="btn go" id="mGo">🪙 '+UNLOCK_COST+'　解開！</button><button class="btn sec" id="mNo">再想想</button>';
   $("#mNo").onclick=closeModal;
   $("#mGo").onclick=()=>{
