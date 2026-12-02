@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#DFF3FF">
+<title>B1 L6 單字句子大冒險</title>
+<style>
+:root{
+  --ink:#2B2B3A; --sub:#6B6F85; --bg:#DFF3FF; --card:#fff;
+  --yellow:#FFD23F; --pink:#FF8FB1; --mint:#7BE0B0; --blue:#6FA8FF; --purple:#A58BFF; --red:#FF6B6B; --green:#2DBE7E;
+  --en:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --zh:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:var(--ink);font-family:var(--zh);font-size:17px;line-height:1.45;
+  background-color:var(--bg);background-image:radial-gradient(#fff 2.2px,transparent 2.2px);background-size:26px 26px}
+[lang="en"]{font-family:var(--en)}
+[lang="zh-Hant"]{font-family:var(--zh)}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 16px;box-shadow:0 5px 0 var(--ink)}
+.btn{min-height:56px;border-radius:18px;border:3px solid var(--ink);background:var(--yellow);font-weight:900;font-size:19px;box-shadow:0 5px 0 var(--ink);padding:0 18px;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.sec{background:#fff}
+.btn.go{background:var(--green);color:#fff}
+.btn.pulse{animation:pulse 1.2s infinite}
+.btn[disabled]{opacity:.5}
+.link{background:none;min-height:44px;color:var(--sub);font-size:15px;text-decoration:underline}
+
+/* mascot */
+.mas{width:64px;height:64px;flex:none}
+.mas svg{width:100%;height:100%;overflow:visible}
+.mas.idle{animation:bob 2.4s ease-in-out infinite}
+.mas.happy{animation:bounce .6s}
+.mas.oops{animation:wobble .6s}
+
+/* REG */
+#reg{justify-content:center;gap:12px;overflow-y:auto}
+#reg>*{flex-shrink:0}
+#reg h1{margin:0;text-align:center;font-size:clamp(24px,7vw,30px);line-height:1.2}
+#reg .mas{width:96px;height:96px;margin:0 auto}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:15px}
+.field input{width:100%;min-width:0;min-height:52px;border:3px solid var(--ink);border-radius:16px;padding:0 14px;font-size:18px;background:#fff;font-weight:700}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px #BBD6FF}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px}
+#regerr{color:#D7263D;font-weight:800;min-height:24px;text-align:center;font-size:15px}
+
+/* HOME */
+.ltitle{text-align:center;line-height:1.15}
+.ltitle small{display:block;font-size:14px;font-weight:800;color:var(--sub)}
+.ltitle b{font-family:var(--en);font-size:clamp(26px,8vw,32px);font-weight:900}
+#home{gap:10px;overflow-y:auto}
+.hhead{display:flex;align-items:center;gap:10px}
+.hhead .hi{flex:1;min-width:0}
+.hhead .hi b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhead .hi small{color:var(--sub);font-size:15px}
+.badge{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:4px 10px;font-weight:900;white-space:nowrap;box-shadow:0 3px 0 var(--ink);min-height:44px;display:flex;align-items:center}
+.guess{font-size:15px;font-weight:800;text-align:center}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.chip{min-height:44px;min-width:60px;padding:0 12px;border-radius:22px;background:#fff;border:3px solid var(--ink);font-weight:900}
+.chip.on{background:var(--ink);color:#fff}
+.lv{display:flex;align-items:center;gap:12px;text-align:left;min-height:72px;border-radius:22px;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);padding:10px 14px;width:100%;transition:transform .08s,box-shadow .08s}
+.lv:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.lv .e{font-size:36px}
+.lv .t{flex:1;min-width:0}
+.lv .t b{display:block;font-size:20px}
+.lv .t small{font-size:15px;color:#454860}
+.lv .s{font-size:18px;letter-spacing:1px;white-space:nowrap}
+.hbot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hbot .btn{font-size:17px;min-height:52px}
+.tgl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.tgl button{min-height:44px;border-radius:14px;background:#fff;border:3px solid var(--ink);padding:0 12px;font-weight:800;font-size:15px}
+.tgl button.off{opacity:.45}
+
+/* REVIEW */
+#review{gap:8px}
+.rvtop{display:flex;align-items:center;gap:8px}
+.rvtop h2{flex:1;margin:0;font-size:20px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.tab{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:22px;background:#fff;border:3px solid var(--ink);font-weight:900;font-size:16px}
+.tab.on{background:var(--ink);color:#fff}
+#rvlist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:2px 2px 10px}
+.rv{display:flex;gap:10px;align-items:flex-start;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;flex-shrink:0}
+.rv .m{flex:1;min-width:0}
+.rv .w{font-family:var(--en);font-size:24px;font-weight:900;line-height:1.2}
+.rv .z{color:var(--sub);font-size:16px;margin-top:2px}
+.rv .f{font-family:var(--en);font-size:15px;font-weight:800;color:#3F6FE0;margin-top:2px}
+.rv .ex{font-family:var(--en);font-size:16px;line-height:1.5;margin-top:6px;background:#EEF5FF;border-radius:12px;padding:6px 10px}
+.rv .exz{font-size:15px;color:var(--sub);line-height:1.5;padding:3px 4px 0}
+.rv .bt{display:flex;flex-direction:column;gap:6px}
+.rv .sq{min-width:46px;min-height:46px;font-size:20px;box-shadow:0 3px 0 var(--ink)}
+mark.hl{background:linear-gradient(transparent 28%,#FFE55C 28%,#FFE55C 92%,transparent 92%);color:inherit;padding:0 2px;border-radius:3px}
+
+/* GAME */
+#hud{display:flex;align-items:center;gap:8px}
+#quit{min-width:44px;min-height:44px;border-radius:14px;background:#fff;border:3px solid var(--ink);font-weight:900}
+#quit.arm{background:var(--red);color:#fff}
+#lvname{flex:1;font-weight:900;font-size:16px;padding:6px 10px;border-radius:14px;border:3px solid var(--ink);background:var(--yellow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-weight:900;font-size:16px;padding:6px 10px;border-radius:14px;border:3px solid var(--ink);background:#fff;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+#pips{display:flex;gap:5px;margin:8px 0 2px}
+#pips i{flex:1;height:12px;border-radius:6px;background:#fff;border:2.5px solid var(--ink)}
+#pips i.cur{background:var(--yellow);animation:pulse 1s infinite}
+#pips i.ok{background:var(--green)}
+#pips i.bad{background:#FFB07A}
+#mrow{display:flex;align-items:center;gap:8px;min-height:68px}
+#bubble{flex:1;min-height:52px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:6px 12px;font-weight:800;font-size:16px;display:flex;align-items:center;position:relative;opacity:0;transform:scale(.9);transition:all .2s}
+#bubble.on{opacity:1;transform:scale(1)}
+#bubble:before{content:"";position:absolute;left:-11px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:9px solid var(--ink);border-left:0}
+#bubble b{margin-right:6px}
+#stage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;position:relative;padding:4px 2px 8px}
+.tag{font-size:15px;font-weight:900;color:#3F6FE0}
+.sent{font-size:clamp(20px,5.8vw,25px);line-height:1.55;font-weight:700;margin-top:6px}
+.blank{display:inline-block;margin:0 .18em;min-width:3.2em;border-bottom:4px solid var(--pink);text-align:center;font-weight:900;color:#D6336C}
+.blank.fill{color:var(--green);border-color:var(--green);animation:pop .35s}
+.zh{margin-top:8px;font-size:16px;color:var(--sub);min-height:24px}
+.zh b{color:var(--ink)}
+.opts{display:grid;gap:10px}
+.opt{min-height:58px;border-radius:18px;background:#fff;border:3px solid var(--ink);font-size:clamp(19px,5.4vw,23px);font-weight:800;font-family:var(--en);box-shadow:0 4px 0 var(--ink)}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt.ok{background:#CFF5E3}
+.opt.no{background:#FFD9D9;animation:shake .35s}
+.opt[disabled]{cursor:default}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:10px 0 4px;font-family:var(--en)}
+.word .c{font-size:clamp(30px,10vw,42px);font-weight:900;letter-spacing:1px}
+.word .slot{min-width:1.1em;padding:0 6px;border-bottom:5px solid #C9CDE0;font-size:clamp(30px,10vw,42px);font-weight:900;text-align:center;color:var(--green);min-height:1.3em}
+.word .slot.act{border-color:var(--pink);animation:blink 1s infinite}
+.word .slot.done{border-color:var(--green);animation:pop .3s}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.built{min-height:88px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;font-size:clamp(18px,5vw,22px);font-weight:700}
+.built span{background:#DDE8FF;border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;animation:pop .25s}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.chunk{min-height:52px;padding:0 14px;border-radius:16px;background:#fff;border:3px solid var(--ink);font-size:clamp(17px,4.8vw,21px);font-weight:800;font-family:var(--en);box-shadow:0 4px 0 var(--ink)}
+.chunk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.chunk.used{visibility:hidden}
+.chunk.no{animation:shake .35s;background:#FFD9D9}
+.chunk.hint{background:#FFE9A6}
+#foot{display:flex;gap:8px;align-items:center;padding-top:6px}
+#fbtns{display:flex;gap:8px}
+.sq{min-width:54px;min-height:54px;border-radius:16px;background:#fff;border:3px solid var(--ink);font-size:22px;box-shadow:0 4px 0 var(--ink)}
+.sq.txt{font-size:16px;font-weight:900;padding:0 12px}
+.sq:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+#next{flex:1;visibility:hidden;background:var(--green);color:#fff}
+#next.on{visibility:visible}
+.plus{position:fixed;font-weight:900;font-size:22px;color:#E59500;pointer-events:none;animation:rise 1s ease-out forwards;z-index:30;text-shadow:0 2px 0 #fff}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+.bp{position:absolute;left:50%;top:38%;font-size:26px;animation:bp 1s ease-out forwards}
+
+/* RESULT / REPORT */
+#result,#report{gap:12px;overflow-y:auto;padding-bottom:6px}
+#result>*,#report>*,#home>*{flex-shrink:0}
+.rtop{display:flex;align-items:center;gap:10px;justify-content:center}
+.rtop h2{margin:0;font-size:26px}
+.stars{font-size:40px;letter-spacing:4px;text-align:center}
+.tmsg{background:#FFF3B8;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:800;text-align:center}
+.rcard{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);overflow:hidden}
+.rcard h3{margin:0;background:var(--ink);color:#fff;padding:8px 14px;font-size:17px}
+.rcard .rows{padding:8px 14px 12px}
+.rr{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:2px dashed #E2E4EE;font-size:16px}
+.rr:last-child{border-bottom:0}
+.rr span{color:var(--sub)}
+.rr b{text-align:right}
+.sec-t{font-weight:900;font-size:15px;color:#3F6FE0;margin-top:6px}
+.code{font-family:var(--en);letter-spacing:2px}
+.weak{font-size:15px;text-align:left;margin-top:6px;color:var(--ink)}
+.weak .en{font-family:var(--en);font-weight:800}
+
+/* DEX */
+#dex{gap:8px}
+.dtop{display:flex;align-items:center;gap:8px}
+.dtop h2{flex:1;margin:0;font-size:20px}
+#dgrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:2px 2px 10px;align-content:start}
+.dc{position:relative;display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:6px 4px 8px;min-height:128px;transition:transform .08s}
+.dc:active{transform:translateY(3px)}
+.dc .no{align-self:flex-start;font-size:13px;font-weight:900;color:var(--sub);padding-left:4px}
+.dc .ic{width:64px;height:64px;margin:2px 0}
+.dc .ic svg,.mic svg{width:100%;height:100%}
+.dc.lock .ic{filter:brightness(0) opacity(.78)}
+.dc.lock{background:#EDEFF8}
+.dc .q{position:absolute;top:36px;left:0;right:0;text-align:center;font-size:28px;font-weight:900;color:#fff;text-shadow:0 2px 0 var(--ink);pointer-events:none}
+.dc b{font-size:15px;line-height:1.15;text-align:center;font-family:var(--en)}
+.dc small{font-size:14px;color:var(--sub);line-height:1.2}
+.dc.open{background:#FFFBE3}
+.dc.shake{animation:shake .35s}
+#modal{position:fixed;inset:0;background:rgba(43,43,58,.55);display:none;z-index:50;align-items:flex-end}
+#modal.on{display:flex}
+#mbody{width:100%;max-width:480px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-bottom:0;border-radius:26px 26px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));position:relative;text-align:center;animation:slideup .25s}
+#mbody .x{position:absolute;right:12px;top:10px;min-width:44px;min-height:44px;border-radius:14px;background:#fff;border:3px solid var(--ink);font-weight:900}
+.mic{position:relative;width:150px;height:150px;margin:6px auto;transition:filter .9s,transform .5s}
+.mic.sil{filter:brightness(0) opacity(.8)}
+.mic.pop{animation:pop .6s}
+.mq{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900;color:#fff;text-shadow:0 3px 0 var(--ink);pointer-events:none;transition:opacity .4s}
+#minfo h3{margin:4px 0;font-size:28px;font-family:var(--en)}
+#minfo .zz{font-size:22px;font-weight:900}
+#minfo p{margin:6px 0;font-size:16px;color:var(--sub)}
+#minfo p.en{font-family:var(--en);color:var(--ink);font-weight:700;font-size:17px}
+#mact{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes blink{50%{border-color:#FFD0DE}}
+@keyframes pulse{50%{transform:scale(1.04)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes bounce{0%{transform:translateY(0)}30%{transform:translateY(-14px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}100%{transform:translateY(0)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes rise{to{opacity:0;transform:translateY(-40px)}}
+@keyframes bp{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.3);opacity:0}}
+@keyframes slideup{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="fx"></div>
+<div id="app">
+
+  <section id="reg" class="screen">
+    <div class="mas idle" id="regmas"></div>
+    <h1>單字句子大冒險<br><small style="font-size:16px;font-weight:700;color:var(--sub)">Lesson 6 · You Can Do It!</small></h1>
+    <label class="field">班級<input id="fCls" autocomplete="off" placeholder="例:輪機一A"></label>
+    <div class="row2">
+      <label class="field">座號<input id="fSeat" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="例:12"></label>
+      <label class="field">姓名或綽號<input id="fName" autocomplete="off" placeholder="例:小明"></label>
+    </div>
+    <div id="regerr"></div>
+    <button class="btn go" id="regGo">開始冒險 ▶</button>
+  </section>
+
+  <section id="home" class="screen"></section>
+
+  <section id="review" class="screen">
+    <div class="rvtop"><button class="sq" id="rvback" aria-label="返回">←</button><h2>📖 單字片語複習</h2></div>
+    <div class="tabs" id="rvtabs"></div>
+    <div id="rvlist"></div>
+  </section>
+
+  <section id="game" class="screen">
+    <div id="hud">
+      <button id="quit" aria-label="離開">✕</button>
+      <span id="lvname"></span>
+      <span class="pill">⏱ <span id="tm">0:00</span></span>
+      <span class="pill" id="coinPill">🪙 <span id="gc">0</span></span>
+    </div>
+    <div id="pips"></div>
+    <div id="mrow"><div class="mas idle" id="mas"></div><div id="bubble"></div></div>
+    <div id="stage"></div>
+    <div id="foot"><div id="fbtns"></div><button class="btn" id="next">下一題 →</button></div>
+  </section>
+
+  <section id="result" class="screen"></section>
+
+  <section id="dex" class="screen">
+    <div class="dtop"><button class="sq" id="dback" aria-label="返回">←</button><h2>塗鴉畫具圖鑑 <span id="dcount"></span></h2><span class="badge">🪙 <span id="dcoin">0</span></span></div>
+    <div class="tmsg" style="font-size:15px;padding:6px 10px" id="dhint"></div>
+    <div id="dgrid"></div>
+  </section>
+
+  <section id="report" class="screen"></section>
+</div>
+<div id="modal"><div id="mbody"></div></div>
+
+<script>
+/* ========================================================================
+   資料區(換月考範圍只改這裡)
+   欄位:[課, 類型(w單字/p片語), 中文, 語塊(用|分成4~5塊), 句子中文, 答案, [干擾選項x2]]
+   ======================================================================== */
+const UNLOCK_COST=8;   // 解開一個畫具需要的金幣
+const DATA=[
+/* ---- L6 單字 ---- */
+[6,"w","感到無聊的(形)","The kids were bored|with doing homework|all day|and wanted|to go outside.","孩子們對於整天做功課感到很無聊，想要出門去。","bored",["boring","borrowed"]],
+[6,"w","令人覺得無聊的(形)","James fell asleep|on the sofa because|the show on TV|was very boring.","James在沙發上睡著了，因為電視上的節目很無聊。","boring",["bored","bore"]],
+[6,"w","抱怨","Mr. Smith made a phone call|last night|to complain|to the police|about the noise from his neighbor.","Smith先生昨晚打了通電話向警察抱怨來自他鄰居家的吵鬧聲。","complain",["compare","complete"]],
+[6,"w","反而","I was surprised that my mom|wasn't angry about my mistake.|Instead,|she gave me|a hug.","我很驚訝媽媽沒有因為我的過錯而生氣。反而給我一個擁抱。","Instead",["Inside","Insist"]],
+[6,"w","天賦","Amber's musical talent|impressed everyone|when she played the piano|at the school concert.","當Amber在學校音樂會上彈奏鋼琴時，她的音樂天賦讓每個人都印象深刻。","talent",["tablet","talk"]],
+[6,"w","認可","Chinese is recognized|as one of the hardest languages|in the world|for English speakers|to learn.","對以英語為母語的人士而言，中文被認為是世界上最難學的語言之一。","recognized",["reminded","relaxed"]],
+[6,"w","集中(注意力)(動)","Justin had trouble focusing|on his studies|after|a bad night's sleep.","在度過一個輾轉難眠的夜晚後，Justin無法專注在他的課業上。","focusing",["following","forcing"]],
+[6,"w","焦點(名)","In today's class,|our focus|will be on|the history of Taiwan.","在今日的這堂課，我們的焦點將放在臺灣的歷史上。","focus",["fox","force"]],
+[6,"w","一段時間","Luckily, with Benson's help,|my computer problems|were solved|in a very short period|of time.","幸運地，有了Benson的協助，我的電腦問題在極短的時間內解決了。","period",["perfect","pencil"]],
+[6,"w","有信心的","The director felt confident|about her new movie|and believed|that it would be a big hit.","這名導演對於她的新電影感到很有信心，並相信它會相當賣座。","confident",["confidence","convenient"]],
+[6,"w","信心","We have confidence|in George's ability|to do|the project well.","我們對George能做好這項專題的能力很有信心。","confidence",["confident","conference"]],
+[6,"w","有耐心的","Ms. Lin is very patient|with her students.|She always gives them|enough time|to answer questions.","林老師對她的學生很有耐心。她總是給他們足夠的時間來回答問題。","patient",["patience","parent"]],
+[6,"w","耐心","After hours of waiting,|Justin ran out of patience|and decided|to leave.","等了好幾個小時後，Justin失去耐性並決定離開。","patience",["patient","pattern"]],
+[6,"w","堅決的","Max was determined|to quit smoking|after|his daughter was born.","在他的女兒出生後，Max下定決心戒菸。","determined",["determine","detected"]],
+[6,"w","決定(動)","You should|determine|your own|future.","你應該要決定你自己的未來。","determine",["detect","decorate"]],
+[6,"w","圖像","During the news report,|an image|of the bank robber|was shown|on screen.","在這則新聞報導中，那名銀行搶匪的影像被顯示在螢幕上。","image",["imagine","island"]],
+[6,"w","獨一無二的","We should respect|our differences|because|everyone is unique.","我們應該要尊重我們的不同之處，因為每個人都是獨一無二的。","unique",["unit","union"]],
+[6,"w","顧客","Regular customers|of this airline|can enjoy|lower ticket prices.","這間航空公司的常客能夠享有較低的票價。","customers",["costumes","custom"]],
+[6,"w","支持(名)","Ryan is great at public speaking.|With his support,|I prepared|a really good speech.","Ryan很擅長公開演說。有了他的支持，我準備了一場很精彩的演講。","support",["supper","suppose"]],
+[6,"w","支持(動)","Some people|strongly supported|my idea|in the meeting,|but others were against it.","有些人強烈支持我在會議中提出的想法，但其他人表示反對。","supported",["supposed","supplied"]],
+[6,"w","成功(名)","The concert was|a big success|since more than six thousand people|came to watch it.","那場音樂會非常成功，因為有超過六千人前來觀賞。","success",["successful","sudden"]],
+[6,"w","成功的(形)","Although Robert is young,|he is already|a very successful|businessman.","雖然Robert很年輕，他已經是個很成功的商人。","successful",["success","succeed"]],
+[6,"w","激勵","The film about saving animals|inspired|lots of people|to care more|about nature.","這部關於拯救動物的影片激勵了許多人更加關心大自然。","inspired",["inspected","insisted"]],
+/* ---- L6 片語 ---- */
+[6,"p","結果是……；原來是……","I met a lovely couple|in the park yesterday,|and they|turned out|to be my new neighbors.","我昨天在公園遇到了一對友善的夫妻，原來他們是我的新鄰居。","turned out",["turned off","turned around"]],
+[6,"p","不再","Mrs. Jones no longer|lives|in this building.|She moved out|two years ago.","Jones太太不住這棟大樓了。她兩年前搬走了。","no longer",["not only","no matter"]],
+[6,"p","充滿","Life|is filled with|surprises.|You'll never know|what will happen next.","人生充滿了驚奇。你永遠不會知道接下來會發生什麼事。","is filled with",["is afraid of","is looking for"]],
+[6,"p","因此","I didn't sleep well last night.|As a result,|I feel|pretty tired now.","我昨晚沒睡好。因此，我現在覺得很疲累。","As a result",["As soon as","As usual"]],
+[6,"p","最後","Don't worry.|I'm sure|that our plan|will work out quite well|in the end.","不用擔心。我很確信我們的計畫最後會順利地進行。","in the end",["in the way","in the middle"]],
+[6,"p","充分利用","Make the most of|your vacation|by helping others|and learning|new things.","藉由幫助他人與學習新事物來充分利用你的假期。","Make the most of",["Take care of","Make sure of"]]
+];
+
+/* ---- 塗鴉畫具圖鑑(30 項,對應課文 Joe 的塗鴉牆)。圖是簡化示意圖,輪廓用 CSS 把圖塗黑 ---- */
+const svg=s=>'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+s+'</svg>';
+const pencil=(c,tip)=>svg('<g transform="rotate(40 32 32)"><rect x="26" y="8" width="12" height="38" fill="'+c+'" stroke="#2B2B3A" stroke-width="1.5"/><rect x="26" y="4" width="12" height="6" rx="2" fill="#FF8FB1" stroke="#2B2B3A" stroke-width="1.5"/><rect x="26" y="10" width="12" height="4" fill="#B9C3CE"/><polygon points="26,46 38,46 32,58" fill="#F3D2A2" stroke="#2B2B3A" stroke-width="1.5"/><polygon points="29.5,53 34.5,53 32,58" fill="'+tip+'"/></g>');
+const spiral=()=>{let s='';for(let y=14;y<=50;y+=8)s+='<circle cx="14" cy="'+y+'" r="2.6" fill="#fff" stroke="#6C7787" stroke-width="1.5"/>';return s;};
+const ticks=()=>{let s='';for(let i=0;i<9;i++){const x=10+i*5.5,h=i%2?5:9;s+='<line x1="'+x+'" y1="24" x2="'+x+'" y2="'+(24+h)+'" stroke="#2B2B3A" stroke-width="1.5"/>';}return s;};
+const COMP=[
+["pencil","鉛筆","You can doodle with a pencil.","你可以用鉛筆塗鴉。",pencil("#FFD23F","#333")],
+["colored pencil","色鉛筆","A colored pencil makes your doodle fun.","色鉛筆讓你的塗鴉更有趣。",pencil("#6FA8FF","#3B6FD6")],
+["eraser","橡皮擦","An eraser takes away your mistakes.","橡皮擦可以擦掉你的錯誤。",
+ svg('<g transform="rotate(-25 32 32)"><rect x="8" y="22" width="48" height="22" rx="5" fill="#FF9EB5" stroke="#C94F74" stroke-width="2"/><rect x="8" y="22" width="18" height="22" rx="5" fill="#6FA8FF" stroke="#25489A" stroke-width="2"/></g>')],
+["pencil sharpener","削鉛筆機","A sharpener makes a pencil sharp.","削鉛筆機可以把鉛筆削尖。",
+ svg('<rect x="12" y="20" width="40" height="26" rx="5" fill="#A58BFF" stroke="#6B50D6" stroke-width="2"/><circle cx="22" cy="33" r="5" fill="#2B2B3A"/><rect x="30" y="30" width="16" height="3" fill="#E6E6F5"/><circle cx="46" cy="40" r="2" fill="#6B50D6"/>')],
+["crayon","蠟筆","A crayon is a colorful drawing stick.","蠟筆是有顏色的畫畫棒。",
+ svg('<g transform="rotate(30 32 32)"><rect x="23" y="16" width="18" height="40" rx="2" fill="#FF6B6B" stroke="#B83A3A" stroke-width="2"/><rect x="23" y="26" width="18" height="18" fill="#fff" opacity=".85"/><polygon points="23,16 41,16 37,6 27,6" fill="#FF6B6B" stroke="#B83A3A" stroke-width="2"/></g>')],
+["marker","彩色筆","A marker has bright colors.","彩色筆的顏色很鮮豔。",
+ svg('<rect x="6" y="24" width="36" height="16" rx="5" fill="#2DBE7E" stroke="#1F9E6B" stroke-width="2"/><rect x="36" y="24" width="7" height="16" fill="#1F9E6B"/><rect x="43" y="27" width="9" height="10" fill="#fff" stroke="#9AA3AE" stroke-width="1.5"/><polygon points="52,28 60,32 52,36" fill="#2DBE7E"/>')],
+["highlighter","螢光筆","A highlighter shows the important words.","螢光筆讓重要的字更明顯。",
+ svg('<rect x="6" y="22" width="38" height="20" rx="6" fill="#FFE066" stroke="#E0B700" stroke-width="2"/><rect x="38" y="22" width="8" height="20" fill="#E0B700"/><polygon points="46,25 60,29 60,35 46,39" fill="#FFD23F" stroke="#E0B700" stroke-width="2"/>')],
+["paintbrush","畫筆","A paintbrush is for painting.","畫筆是用來畫畫的。",
+ svg('<g transform="rotate(40 32 32)"><rect x="29" y="28" width="6" height="32" rx="3" fill="#C98B4B" stroke="#8A5A2B" stroke-width="1.5"/><rect x="27" y="20" width="10" height="10" fill="#B9C3CE" stroke="#6C7787" stroke-width="1.5"/><path d="M27 20 Q32 -2 37 20Z" fill="#FF6B6B" stroke="#B83A3A" stroke-width="1.5"/></g>')],
+["paint tube","顏料管","Paint comes out of a paint tube.","顏料會從顏料管裡擠出來。",
+ svg('<g transform="rotate(-30 32 32)"><rect x="19" y="16" width="26" height="36" rx="3" fill="#6FA8FF" stroke="#25489A" stroke-width="2"/><rect x="19" y="27" width="26" height="9" fill="#FFD23F"/><rect x="19" y="50" width="26" height="7" fill="#4A7FDB" stroke="#25489A" stroke-width="2"/><rect x="26" y="8" width="12" height="9" rx="2" fill="#fff" stroke="#9AA3AE" stroke-width="2"/></g>')],
+["palette","調色盤","Mix your paint on a palette.","把顏料混在調色盤上。",
+ svg('<path d="M32 8 C12 8 5 28 9 40 C13 55 28 54 30 48 C32 42 40 46 46 46 C58 44 61 30 54 22 C48 14 40 8 32 8Z" fill="#E8C27A" stroke="#B88A3A" stroke-width="2"/><circle cx="24" cy="44" r="4" fill="#fff" stroke="#B88A3A" stroke-width="1.5"/><circle cx="20" cy="24" r="5" fill="#FF6B6B"/><circle cx="32" cy="17" r="5" fill="#FFD23F"/><circle cx="45" cy="22" r="5" fill="#2DBE7E"/><circle cx="50" cy="35" r="5" fill="#6FA8FF"/>')],
+["watercolor set","水彩組","A watercolor set has many colors.","水彩組有很多顏色。",
+ svg('<rect x="5" y="14" width="54" height="36" rx="5" fill="#DDE4EC" stroke="#8C98A6" stroke-width="2"/><rect x="10" y="19" width="10" height="11" rx="2" fill="#FF6B6B"/><rect x="22" y="19" width="10" height="11" rx="2" fill="#FFD23F"/><rect x="34" y="19" width="10" height="11" rx="2" fill="#2DBE7E"/><rect x="46" y="19" width="9" height="11" rx="2" fill="#6FA8FF"/><rect x="10" y="33" width="10" height="11" rx="2" fill="#A58BFF"/><rect x="22" y="33" width="10" height="11" rx="2" fill="#FF9EB5"/><rect x="34" y="33" width="10" height="11" rx="2" fill="#7BE0B0"/><rect x="46" y="33" width="9" height="11" rx="2" fill="#F0883E"/>')],
+["ink bottle","墨水瓶","Ink is a dark liquid for writing and drawing.","墨水是用來寫字和畫畫的深色液體。",
+ svg('<rect x="24" y="12" width="16" height="10" rx="2" fill="#2B2B3A"/><rect x="26" y="21" width="12" height="8" fill="#E3F1FA" stroke="#8FB3C9" stroke-width="2"/><rect x="16" y="28" width="32" height="28" rx="7" fill="#3B6FD6" stroke="#25489A" stroke-width="2"/><rect x="22" y="37" width="20" height="11" rx="2" fill="#fff"/>')],
+["fountain pen","鋼筆","A fountain pen writes with ink.","鋼筆用墨水寫字。",
+ svg('<g transform="rotate(-40 32 32)"><rect x="26" y="4" width="12" height="32" rx="4" fill="#2B2B3A"/><rect x="26" y="14" width="12" height="3" fill="#C9A227"/><polygon points="27,36 37,36 34,48 30,48" fill="#C9A227"/><polygon points="30,48 34,48 32,60" fill="#E5C95A" stroke="#8A7415" stroke-width="1.5"/></g>')],
+["canvas","畫布","An artist paints on a canvas.","畫家在畫布上作畫。",
+ svg('<rect x="8" y="10" width="48" height="42" fill="#fff" stroke="#B88A3A" stroke-width="3"/><circle cx="44" cy="22" r="5" fill="#FFD23F"/><path d="M11 49 L25 30 L35 42 L43 34 L53 49Z" fill="#2DBE7E"/>')],
+["easel","畫架","An easel holds your canvas up.","畫架可以撐住你的畫布。",
+ svg('<g stroke="#8A5A2B" stroke-width="4" stroke-linecap="round"><line x1="32" y1="4" x2="14" y2="60"/><line x1="32" y1="4" x2="50" y2="60"/><line x1="32" y1="14" x2="32" y2="60"/></g><rect x="16" y="46" width="32" height="5" fill="#C98B4B"/><rect x="16" y="16" width="32" height="26" fill="#fff" stroke="#8A5A2B" stroke-width="2.5"/><circle cx="26" cy="27" r="5" fill="#FF6B6B"/><path d="M30 38 L38 26 L46 38Z" fill="#6FA8FF"/>')],
+["sketchbook","素描本","Joe draws in his sketchbook.","Joe 在他的素描本裡畫畫。",
+ svg('<rect x="14" y="6" width="38" height="52" rx="4" fill="#FF8FB1" stroke="#C94F74" stroke-width="2"/>'+spiral()+'<rect x="22" y="16" width="24" height="16" rx="2" fill="#fff"/><path d="M26 28 L31 21 L35 26 L38 22 L43 28Z" fill="#6FA8FF"/>')],
+["paper","紙","You can doodle on paper.","你可以在紙上塗鴉。",
+ svg('<path d="M14 6 H40 L52 18 V58 H14Z" fill="#fff" stroke="#8C98A6" stroke-width="2"/><polygon points="40,6 40,18 52,18" fill="#DDE4EC" stroke="#8C98A6" stroke-width="2"/><path d="M20 28 H46 M20 36 H46 M20 44 H38" stroke="#C9CDE0" stroke-width="2.5" stroke-linecap="round"/>')],
+["ruler","尺","A ruler helps you draw a straight line.","尺可以幫你畫直線。",
+ svg('<g transform="rotate(-20 32 32)"><rect x="4" y="22" width="56" height="20" rx="3" fill="#FFD23F" stroke="#C99200" stroke-width="2"/><g transform="translate(0 0)">'+ticks()+'</g></g>')],
+["compass","圓規","A compass draws a circle.","圓規可以畫圓。",
+ svg('<g stroke="#6C7787" stroke-width="5" stroke-linecap="round"><line x1="32" y1="12" x2="17" y2="54"/><line x1="32" y1="12" x2="47" y2="54"/></g><polygon points="44,50 50,50 47,60" fill="#FFD23F" stroke="#2B2B3A" stroke-width="1.5"/><circle cx="32" cy="11" r="6" fill="#B9C3CE" stroke="#6C7787" stroke-width="2"/><rect x="26" y="26" width="12" height="3" fill="#6C7787"/>')],
+["scissors","剪刀","Scissors cut paper.","剪刀可以剪紙。",
+ svg('<circle cx="19" cy="49" r="8" fill="none" stroke="#FF6B6B" stroke-width="5"/><circle cx="45" cy="49" r="8" fill="none" stroke="#FF6B6B" stroke-width="5"/><line x1="24" y1="42" x2="44" y2="6" stroke="#B9C3CE" stroke-width="6" stroke-linecap="round"/><line x1="40" y1="42" x2="20" y2="6" stroke="#8C98A6" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="27" r="3.5" fill="#566070"/>')],
+["glue stick","口紅膠","A glue stick sticks paper together.","口紅膠可以把紙黏在一起。",
+ svg('<rect x="22" y="26" width="20" height="32" rx="4" fill="#7BE0B0" stroke="#2D9E6B" stroke-width="2"/><rect x="24" y="8" width="16" height="20" rx="4" fill="#fff" stroke="#9AA3AE" stroke-width="2"/><rect x="22" y="38" width="20" height="10" fill="#fff"/><circle cx="32" cy="43" r="2.5" fill="#2D9E6B"/>')],
+["tape","膠帶","Tape holds things together.","膠帶可以把東西黏起來。",
+ svg('<circle cx="30" cy="32" r="22" fill="#FFE9A6" stroke="#E0B700" stroke-width="2.5"/><circle cx="30" cy="32" r="10" fill="#fff" stroke="#E0B700" stroke-width="2.5"/><polygon points="44,48 60,52 54,60 44,56" fill="#FFE9A6" stroke="#E0B700" stroke-width="2"/>')],
+["star sticker","星星貼紙","A star sticker is shiny and fun.","星星貼紙亮亮的很好玩。",
+ svg('<polygon points="32,5 39,23 58,24 43,36 48,56 32,45 16,56 21,36 6,24 25,23" fill="#FFD23F" stroke="#E0A800" stroke-width="2.5" stroke-linejoin="round"/>')],
+["stamp","印章","A stamp prints the same picture again and again.","印章可以一直印出同樣的圖。",
+ svg('<rect x="23" y="6" width="18" height="24" rx="8" fill="#A58BFF" stroke="#6B50D6" stroke-width="2"/><rect x="14" y="32" width="36" height="9" rx="2" fill="#6B50D6"/><rect x="17" y="43" width="30" height="8" fill="#FF6B6B"/><rect x="8" y="54" width="48" height="3" rx="1.5" fill="#9AA3AE"/>')],
+["chalk","粉筆","Chalk is for drawing on a board.","粉筆是用來在黑板上畫畫的。",
+ svg('<g transform="rotate(-35 32 32)"><rect x="24" y="8" width="16" height="46" rx="3" fill="#fff" stroke="#9AA3AE" stroke-width="2"/><rect x="24" y="8" width="16" height="12" rx="3" fill="#6FA8FF"/></g><circle cx="12" cy="52" r="2" fill="#C9CDE0"/><circle cx="19" cy="57" r="1.5" fill="#C9CDE0"/><circle cx="8" cy="58" r="1.5" fill="#C9CDE0"/>')],
+["clay","黏土","You can make a unique shape with clay.","你可以用黏土做出獨一無二的形狀。",
+ svg('<path d="M9 46 Q7 28 23 22 Q28 8 42 19 Q59 23 55 44 Q50 55 32 55 Q13 57 9 46Z" fill="#FF9E5E" stroke="#C4601C" stroke-width="2.5"/><path d="M20 32 Q26 28 30 33" fill="none" stroke="#C4601C" stroke-width="2" stroke-linecap="round" opacity=".6"/>')],
+["picture frame","相框","A picture frame shows your art on the wall.","相框把你的作品掛在牆上。",
+ svg('<rect x="6" y="8" width="52" height="48" rx="2" fill="#C98B4B" stroke="#8A5A2B" stroke-width="2"/><rect x="14" y="16" width="36" height="32" fill="#DFF3FF" stroke="#8A5A2B" stroke-width="1.5"/><circle cx="40" cy="26" r="4" fill="#FFD23F"/><path d="M14 48 L26 32 L34 42 L40 36 L50 48Z" fill="#2DBE7E"/>')],
+["camera","相機","A camera takes a picture of your art.","相機可以拍下你的作品。",
+ svg('<rect x="22" y="12" width="20" height="9" rx="2" fill="#566070"/><rect x="5" y="19" width="54" height="35" rx="7" fill="#7A8CA5" stroke="#4E5E78" stroke-width="2"/><circle cx="32" cy="37" r="13" fill="#2B2B3A" stroke="#C9CDE0" stroke-width="3"/><circle cx="32" cy="37" r="6" fill="#6FA8FF"/><rect x="47" y="24" width="7" height="5" rx="1" fill="#FFD23F"/>')],
+["drawing tablet","繪圖板","You can draw on a drawing tablet with a pen.","你可以用筆在繪圖板上畫畫。",
+ svg('<rect x="6" y="12" width="46" height="40" rx="4" fill="#2B2B3A"/><rect x="11" y="17" width="36" height="30" rx="2" fill="#fff"/><path d="M15 38 Q20 24 26 36 T38 30" fill="none" stroke="#FF6B6B" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="54" x2="60" y2="30" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>')],
+["magnifying glass","放大鏡","A magnifying glass shows small doodles.","放大鏡可以看清楚小小的塗鴉。",
+ svg('<circle cx="26" cy="26" r="17" fill="#E3F1FA" stroke="#6C7787" stroke-width="5"/><line x1="39" y1="39" x2="57" y2="57" stroke="#C98B4B" stroke-width="8" stroke-linecap="round"/><path d="M16 22 a11 11 0 0 1 9 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>')],
+["light bulb","燈泡(靈感)","A light bulb is a sign of a new idea.","燈泡代表一個新點子。",
+ svg('<circle cx="32" cy="25" r="17" fill="#FFE066" stroke="#E0B700" stroke-width="2"/><path d="M24 38 h16 l-2 8 h-12z" fill="#FFE066" stroke="#E0B700" stroke-width="2"/><rect x="25" y="46" width="14" height="10" rx="3" fill="#8D96A3"/><path d="M27 38 l2 -9 l3 6 l3 -6 l2 9" fill="none" stroke="#E67E22" stroke-width="2"/><g stroke="#E0B700" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="14" x2="11" y2="17"/><line x1="58" y1="14" x2="53" y2="17"/><line x1="32" y1="2" x2="32" y2="5"/></g>')]
+];
+
+/* ---- 複習區:動詞 / 名詞 / 形容詞・副詞 / 片語。ex = DATA 的題號(0 起算),拿來當例句 ---- */
+const TABS=[["v","動詞"],["n","名詞"],["a","形容詞・副詞"],["p","片語"]];
+const REVIEW=[
+{t:"v",en:"complain",zh:"抱怨",forms:["complain","complained"],ex:2},
+{t:"v",en:"focus",zh:"集中(注意力)",forms:["focus","focused","focusing"],ex:6},
+{t:"v",en:"recognize",zh:"認可",forms:["recognize","recognized"],ex:5},
+{t:"v",en:"determine",zh:"決定",forms:["determine","determined"],ex:14},
+{t:"v",en:"support",zh:"支持",forms:["support","supported"],ex:19},
+{t:"v",en:"inspire",zh:"激勵",forms:["inspire","inspired"],ex:22},
+{t:"n",en:"talent",zh:"天賦",forms:[],ex:4},
+{t:"n",en:"focus",zh:"焦點",forms:[],ex:7},
+{t:"n",en:"period",zh:"一段時間",forms:[],ex:8},
+{t:"n",en:"confidence",zh:"信心",forms:[],ex:10},
+{t:"n",en:"patience",zh:"耐心",forms:[],ex:12},
+{t:"n",en:"image",zh:"圖像",forms:["image","images"],ex:15},
+{t:"n",en:"customer",zh:"顧客",forms:["customer","customers"],ex:17},
+{t:"n",en:"support",zh:"支持",forms:[],ex:18},
+{t:"n",en:"success",zh:"成功",forms:[],ex:20},
+{t:"a",en:"bored",zh:"感到無聊的(人)",forms:[],ex:0},
+{t:"a",en:"boring",zh:"令人覺得無聊的(事物)",forms:[],ex:1},
+{t:"a",en:"confident",zh:"有信心的",forms:[],ex:9},
+{t:"a",en:"patient",zh:"有耐心的",forms:[],ex:11},
+{t:"a",en:"determined",zh:"堅決的",forms:[],ex:13},
+{t:"a",en:"unique",zh:"獨一無二的",forms:[],ex:16},
+{t:"a",en:"successful",zh:"成功的",forms:[],ex:21},
+{t:"a",en:"instead",zh:"反而(副詞)",forms:[],ex:3},
+{t:"p",en:"turn out",zh:"結果是……；原來是……",forms:["turn out","turned out"],ex:23},
+{t:"p",en:"no longer",zh:"不再",forms:[],ex:24},
+{t:"p",en:"be filled with",zh:"充滿",forms:["be filled with","is filled with"],ex:25},
+{t:"p",en:"as a result",zh:"因此",forms:[],ex:26},
+{t:"p",en:"in the end",zh:"最後",forms:[],ex:27},
+{t:"p",en:"make the most of",zh:"充分利用",forms:[],ex:28}
+];
+</script>
+<script>
+/* ========================================================================
+   程式區
+   ======================================================================== */
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const pad=n=>String(n).padStart(2,"0");
+const dstr=t=>{const d=new Date(t||Date.now());return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());};
+const tstr=t=>{const d=new Date(t||Date.now());return dstr(t)+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
+const fmtClock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+pad(s%60);};
+const fmtDur=ms=>{const s=Math.round(ms/1000);return s<60?s+" 秒":Math.floor(s/60)+" 分 "+(s%60)+" 秒";};
+function mkCode(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36).toUpperCase().padStart(6,"0").slice(-5);}
+
+/* ---------- 字庫 ---------- */
+function findAns(text,ans){
+  const t=text.toLowerCase(),a=ans.toLowerCase();let i=-1;
+  while((i=t.indexOf(a,i+1))>=0){
+    const b=i===0||!/[a-z]/.test(t[i-1]);
+    const e=i+a.length>=t.length||!/[a-z]/.test(t[i+a.length]);
+    if(b&&e)return i;
+  }
+  return -1;
+}
+const ITEMS=DATA.map((r,i)=>{
+  const chunks=r[3].split("|"),text=chunks.join(" "),idx=findAns(text,r[5]);
+  return {id:i,L:r[0],k:r[1],zw:r[2],chunks,text,zs:r[4],ans:r[5],d:r[6],pre:text.slice(0,idx),post:text.slice(idx+r[5].length),ok:idx>=0};
+}).filter(i=>i.ok);
+const WORDS=ITEMS.filter(i=>i.k==="w");
+const COMPS=COMP.map((c,i)=>({id:i,en:c[0],zh:c[1],de:c[2],dz:c[3],svg:c[4]}));
+
+/* ---------- 儲存(手機瀏覽器,可能被清掉) ---------- */
+const KEY="b1_l6_v1";
+let db={v:2,last:null,profiles:{},set:{sound:true,vib:true}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||"null");if(r&&r.profiles)db=Object.assign(db,r);}catch(e){}
+db.set=db.set||{sound:true,vib:true};
+const saveDb=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}};
+let P=null;
+function openProfile(cls,seat,name){
+  const id=(cls+"|"+seat+"|"+name).replace(/\s+/g,"");
+  if(!db.profiles[id])db.profiles[id]={id,cls,seat,name,coins:0,earned:0,unlocked:[],pts:{},totalMs:0,runs:[],best:{},ok:0,seen:0,wrong:[]};
+  db.last=id;P=db.profiles[id];P.wrong=P.wrong||[];saveDb();
+}
+
+/* ---------- 聲音與震動 ---------- */
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;}catch(e){}}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,rate,cb){
+  let fired=false;const f=()=>{if(!fired){fired=true;if(cb)cb();}};
+  if(!("speechSynthesis" in window)){setTimeout(f,1000);return;}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang="en-US";if(voice)u.voice=voice;u.rate=rate||0.9;
+    u.onend=f;u.onerror=f;
+    setTimeout(f,Math.max(2500,text.length*(rate&&rate<0.8?170:110)));
+    speechSynthesis.speak(u);
+  }catch(e){setTimeout(f,1000);}
+}
+let ac=null;
+function tone(f,d,delay,type,v){
+  if(!db.set.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+    o.type=type||"sine";o.frequency.value=f;
+    g.gain.setValueAtTime(v||0.13,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+function vib(p){if(db.set.vib&&navigator.vibrate){try{navigator.vibrate(p);}catch(e){}}}
+const sfx={
+  ok(c){tone(660,.12,0);tone(880,.16,.09);if(c>=3)tone(1100,.18,.2);vib(25);},
+  perfect(){tone(660,.1,0);tone(880,.1,.08);tone(1175,.2,.16);vib([25,40,25]);},
+  no(){tone(330,.16,0,"triangle",.1);tone(262,.22,.13,"triangle",.1);vib(60);},   // 柔和的低音,不刺耳
+  tick(){tone(520,.05,0,"sine",.07);},
+  coin(){tone(1320,.08,0,"square",.05);tone(1760,.14,.07,"square",.05);},
+  fin(){[523,659,784,1046].forEach((f,i)=>tone(f,.2,i*.12));vib([40,60,40,60,80]);},
+  unlock(){[392,523,659,784,1046].forEach((f,i)=>tone(f,.22,i*.1));vib([50,60,50,60,120]);}
+};
+
+/* ---------- 吉祥物「小電」 ---------- */
+function mascot(state){
+  const eyes=state==="happy"
+    ?'<path d="M17 27 q4 -6 8 0 M31 27 q4 -6 8 0" fill="none" stroke="#2B2B3A" stroke-width="3" stroke-linecap="round"/>'
+    :'<circle cx="21" cy="27" r="3.5" fill="#2B2B3A"/><circle cx="35" cy="27" r="3.5" fill="#2B2B3A"/>';
+  const brow=state==="oops"?'<path d="M15 23 l9 -4 M41 23 l-9 -4" stroke="#2B2B3A" stroke-width="2.5" stroke-linecap="round"/>':'';
+  const mouth=state==="happy"
+    ?'<path d="M19 35 q9 12 18 0 z" fill="#FF6B81" stroke="#2B2B3A" stroke-width="2.5" stroke-linejoin="round"/>'
+    :state==="oops"
+    ?'<path d="M23 41 q5 -5 10 0" fill="none" stroke="#2B2B3A" stroke-width="3" stroke-linecap="round"/>'
+    :'<path d="M21 36 q7 7 14 0" fill="none" stroke="#2B2B3A" stroke-width="3" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 56 56" aria-hidden="true"><line x1="28" y1="5" x2="28" y2="13" stroke="#2B2B3A" stroke-width="3"/><circle cx="28" cy="5" r="3.6" fill="#FF6B6B" stroke="#2B2B3A" stroke-width="2"/>'+
+   '<rect x="3" y="26" width="6" height="12" rx="3" fill="#6FA8FF" stroke="#2B2B3A" stroke-width="2.5"/><rect x="47" y="26" width="6" height="12" rx="3" fill="#6FA8FF" stroke="#2B2B3A" stroke-width="2.5"/>'+
+   '<rect x="8" y="12" width="40" height="38" rx="16" fill="#FFD23F" stroke="#2B2B3A" stroke-width="3"/>'+
+   '<circle cx="14" cy="36" r="3" fill="#FF9EB5" opacity=".8"/><circle cx="42" cy="36" r="3" fill="#FF9EB5" opacity=".8"/>'+eyes+brow+mouth+'</svg>';
+}
+function setMas(el,state){el.className="mas "+(state==="idle"?"idle":state);el.innerHTML=mascot(state);}
+
+/* ---------- 特效 ---------- */
+function burst(emos,n){
+  const fx=$("#fx");
+  for(let i=0;i<n;i++){
+    const s=document.createElement("span");s.className="bp";s.textContent=rnd(emos);
+    const a=Math.random()*Math.PI*2,d=70+Math.random()*110;
+    s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",(Math.sin(a)*d-30)+"px");
+    fx.appendChild(s);setTimeout(()=>s.remove(),1100);
+  }
+}
+function coinFly(txt){
+  const pill=$("#coinPill");if(!pill||!$("#game").classList.contains("on"))return;
+  const r=pill.getBoundingClientRect(),p=document.createElement("div");
+  p.className="plus";p.textContent=txt;p.style.left=(r.left+r.width/2-16)+"px";p.style.top=(r.bottom+2)+"px";
+  document.body.appendChild(p);setTimeout(()=>p.remove(),1000);
+}
+
+/* ---------- 畫面切換 ---------- */
+function show(id){document.querySelectorAll(".screen").forEach(e=>e.classList.toggle("on",e.id===id));}
+
+/* ---------- 登記 ---------- */
+$("#regmas").innerHTML=mascot("happy");
+$("#regGo").onclick=()=>{
+  const c=$("#fCls").value.trim(),s=$("#fSeat").value.trim(),n=$("#fName").value.trim();
+  if(!c||!s||!n){$("#regerr").textContent="三格都要填喔!";return;}
+  if(!/^\d{1,3}$/.test(s)){$("#regerr").textContent="座號請填數字";return;}
+  $("#regerr").textContent="";
+  openProfile(c,String(parseInt(s,10)),n);renderHome();show("home");
+};
+
+/* ---------- 首頁 ---------- */
+const LV={
+  1:{name:"單字聽寫",sub:"聽音，補上母音或雙母音",emo:"🎧",col:"#FFB3C7"},
+  2:{name:"句子重組",sub:"把語塊排成正確的句子",emo:"🧩",col:"#A8E6CF"},
+  3:{name:"例句選擇",sub:"聽句子，選出正確的字",emo:"🎯",col:"#B7C8FF"},
+  4:{name:"錯題回收",sub:"把錯過的題目再練一次",emo:"♻️",col:"#FFD9A0"}
+};
+const wrongItems=()=>(P.wrong||[]).map(id=>ITEMS.find(i=>i.id===id)).filter(Boolean);
+let guess=null;
+const starsOf=n=>"⭐".repeat(n||0)+"☆".repeat(3-(n||0));
+function renderHome(){
+  const h=$("#home"),canOpen=P.coins>=UNLOCK_COST;
+  h.innerHTML=
+   '<div class="ltitle"><small>B1 · Lesson 6</small><b lang="en">You Can Do It!</b></div>'+
+   '<div class="hhead"><div class="mas idle" id="hmas"></div><div class="hi"><b>嗨，'+esc(P.name)+'！</b><small>'+esc(P.cls)+'　'+esc(P.seat)+' 號</small></div>'+
+   '<span class="badge">🪙 '+P.coins+'</span></div>'+
+   '<button class="lv" id="gRev" style="background:#FFF3B8"><span class="e">📖</span><span class="t"><b>單字片語複習</b><small>動詞・名詞・形容詞・片語，先看再玩</small></span><span class="s">'+REVIEW.length+'</span></button>'+
+   [1,2,3,4].map(l=>{const wn=wrongItems().length;return '<button class="lv" data-l="'+l+'" style="background:'+LV[l].col+'"><span class="e">'+LV[l].emo+'</span><span class="t"><b>'+(l===4?'加關　':'第 '+l+' 關　')+LV[l].name+'</b><small>'+(l===4?(wn?'錯題本有 '+wn+' 題，來回收吧！':'目前沒有錯題，太棒了！'):LV[l].sub)+'</small></span><span class="s">'+(l===4?(wn?'📝'+wn:'✅'):starsOf(P.best[l]))+'</span></button>';}).join("")+
+   '<div class="hbot"><button class="btn sec'+(canOpen?' pulse':'')+'" id="gDex">📖 圖鑑 '+P.unlocked.length+'/'+COMPS.length+(canOpen?' 🔓':'')+'</button><button class="btn sec" id="gRep">📋 成績單</button></div>'+
+   '<div class="tgl"><button id="tSnd" class="'+(db.set.sound?'':'off')+'">🔊 音效</button><button id="tVib" class="'+(db.set.vib?'':'off')+'">📳 震動</button><button id="tWho">👤 換人</button></div>';
+  setMas($("#hmas"),"idle");
+  $("#gRev").onclick=openReview;
+  h.querySelectorAll(".lv[data-l]").forEach(b=>b.onclick=()=>{const l=+b.dataset.l;if(l===4&&!wrongItems().length){sfx.tick();b.querySelector("small").textContent="先去玩第 1~3 關，答錯的題目會收進來喔！";return;}startLevel(l);});
+  $("#gDex").onclick=openDex;$("#gRep").onclick=()=>{renderReport();show("report");};
+  $("#tSnd").onclick=()=>{db.set.sound=!db.set.sound;saveDb();if(db.set.sound)sfx.tick();renderHome();};
+  $("#tVib").onclick=()=>{db.set.vib=!db.set.vib;saveDb();if(db.set.vib)vib(40);renderHome();};
+  $("#tWho").onclick=()=>{$("#fCls").value="";$("#fSeat").value="";$("#fName").value="";show("reg");};
+}
+
+/* ---------- 計時:只算畫面開著、且 45 秒內有操作的時間 ---------- */
+let G=null,sid=0,lastAct=Date.now(),tickN=0;
+["pointerdown","touchstart","keydown"].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now();},{passive:true,capture:true}));
+setInterval(()=>{
+  if(!G||!G.running||document.visibilityState!=="visible"||Date.now()-lastAct>45000)return;
+  G.ms+=250;P.totalMs+=250;
+  if(++tickN%2===0)$("#tm").textContent=fmtClock(G.ms);
+},250);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&P)saveDb();});
+
+/* ---------- 一關的流程 ---------- */
+function startLevel(lvl){
+  let picks;
+  if(lvl===4)picks=shuffle(wrongItems()).slice(0,10);
+  else{
+    const pool=lvl===1?WORDS:ITEMS;
+    picks=shuffle(pool.map(it=>({it,w:(P.pts[it.id]||0)+Math.random()*3})).sort((a,b)=>a.w-b.w).slice(0,10).map(x=>x.it));
+  }
+  G={lvl,items:picks,n:picks.length,i:-1,ok:0,combo:0,maxCombo:0,coins:0,ms:0,wrong:[],running:true,guess:lvl===4?null:guess,cur:null};
+  lastAct=Date.now();
+  $("#lvname").textContent=(lvl===4?"加關":"第 "+lvl+" 關")+" · "+LV[lvl].name;
+  $("#lvname").style.background=LV[lvl].col;
+  $("#tm").textContent="0:00";$("#gc").textContent="0";
+  $("#pips").innerHTML=picks.map(()=>"<i></i>").join("");
+  $("#bubble").classList.remove("on");setMas($("#mas"),"idle");
+  const q=$("#quit");q.textContent="✕";q.classList.remove("arm");
+  show("game");next();
+}
+$("#quit").onclick=function(){
+  if(!this.classList.contains("arm")){this.classList.add("arm");this.textContent="離開?";setTimeout(()=>{this.classList.remove("arm");this.textContent="✕";},2500);return;}
+  if(G)G.running=false;sid++;saveDb();try{speechSynthesis.cancel();}catch(e){}
+  renderHome();show("home");
+};
+function pips(){[...$("#pips").children].forEach((p,i)=>{if(i===G.i&&!p.className)p.className="cur";});}
+function next(){
+  sid++;G.i++;
+  if(G.i>=G.n)return endLevel();
+  const it=G.items[G.i];G.cur=it;
+  $("#next").classList.remove("on");$("#next").onclick=null;
+  pips();
+  const tok=sid;
+  if(G.lvl===1||(G.lvl===4&&it.k==="w"))renderL1(it,tok);else if(G.lvl===2||G.lvl===4)renderL2(it,tok);else renderL3(it,tok);
+}
+const stage=h=>{$("#stage").innerHTML=h;$("#stage").scrollTop=0;};
+function setFoot(list){
+  const f=$("#fbtns");f.innerHTML="";
+  list.forEach(o=>{const b=document.createElement("button");b.className="sq"+(o.txt?" txt":"");b.innerHTML=o.t;b.onclick=o.fn;if(o.id)b.id=o.id;f.appendChild(b);});
+}
+function advance(tok,ms){setTimeout(()=>{if(sid===tok)next();},ms);}
+function showNext(tok){const nb=$("#next");nb.classList.add("on");nb.onclick=()=>{if(sid===tok)next();};}
+function zhMode(it,lvl){
+  if(lvl===3)return "btn";                       // 例句選擇:中文固定是按鈕
+  const m=Math.floor((P.pts[it.id]||0)/2);        // 0~3:中文常駐 → 按鈕 → 不出現
+  return m>=2?"none":m===1?"btn":"show";
+}
+function zhBtn(onUse){
+  return {t:"💡 中文",txt:true,id:"bZh",fn:()=>{onUse();const b=$("#bZh");if(b)b.remove();}};
+}
+
+/* ---------- 鼓勵語 ---------- */
+const CH_OK=[["Great job!","你好棒！"],["Awesome!","太厲害了！"],["You did it!","答對了！"],["Super!","超強的！"],["Nice work!","做得好！"],["Fantastic!","太讚了！"],["Wow!","越來越熟了！"]];
+const CH_NO=[["Nice try!","沒關係，再看一次！"],["Almost!","差一點點喔！"],["Good effort!","錯一次，就記得更牢！"],["Keep going!","加油，你可以的！"],["That's okay!","每個人都會錯，下次一定會！"],["Mistakes help us learn!","錯誤讓我們進步！"]];
+let bubTimer=null;
+function say(kind){
+  let t;
+  if(kind==="combo")t=["On fire!","連續答對，火力全開！"];
+  else if(kind==="perfect")t=["Perfect!","完美！"];
+  else if(kind==="ok")t=rnd(CH_OK);else t=rnd(CH_NO);
+  const b=$("#bubble");b.innerHTML='<b lang="en">'+esc(t[0])+'</b><span lang="zh-Hant">'+esc(t[1])+'</span>';b.classList.add("on");
+  setMas($("#mas"),kind==="no"?"oops":"happy");
+  clearTimeout(bubTimer);const tk=sid;
+  bubTimer=setTimeout(()=>{if(sid===tk||true){b.classList.remove("on");setMas($("#mas"),"idle");}},kind==="no"?2600:1500);
+}
+
+/* ---------- 完成一題 ---------- */
+function finishQ(ok,perfect){
+  const it=G.cur,id=it.id,pip=$("#pips").children[G.i];
+  if(ok&&perfect)P.pts[id]=Math.min(6,(P.pts[id]||0)+1);
+  else if(!ok)P.pts[id]=Math.max(0,(P.pts[id]||0)-1);
+  P.seen++;
+  P.wrong=P.wrong||[];
+  if(ok){const wi=P.wrong.indexOf(id);if(wi>=0&&G.lvl===4)P.wrong.splice(wi,1);}
+  else if(P.wrong.indexOf(id)<0)P.wrong.push(id);
+  if(ok){
+    P.ok++;G.ok++;G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+    let gain=1;if(G.combo%5===0)gain=2;
+    P.coins+=gain;P.earned+=gain;G.coins+=gain;$("#gc").textContent=G.coins;
+    if(pip)pip.className="ok";
+    say(G.combo>=5&&G.combo%5===0?"combo":perfect?(Math.random()<.35?"perfect":"ok"):"ok");
+    if(perfect)sfx.perfect();else sfx.ok(G.combo);
+    setTimeout(()=>sfx.coin(),220);coinFly("+"+gain+" 🪙");burst(["⭐","✨","🪙"],7);
+  }else{
+    G.combo=0;G.wrong.push(it);if(pip)pip.className="bad";
+    say("no");sfx.no();
+  }
+  saveDb();
+}
+
+/* ---------- 第 1 關:單字聽寫(補母音/雙母音) ---------- */
+const VOWELS=["a","e","i","o","u"];
+const DIGRAPHS=["ai","ay","ea","ee","ie","ei","oa","oo","ou","ow","io","ue","au"];
+function parseWord(w){
+  const parts=[],re=/[aeiou]+/gi;let last=0,m;
+  while((m=re.exec(w))){if(m.index>last)parts.push({c:w.slice(last,m.index)});parts.push({v:m[0]});last=m.index+m[0].length;}
+  if(last<w.length)parts.push({c:w.slice(last)});
+  return parts;
+}
+// 單母音:從 a e i o u 選 4 個(含答案);雙母音:4 個選項全是雙母音
+function slotOptions(v){
+  if(v.length===1)return shuffle([v].concat(shuffle(VOWELS.filter(x=>x!==v)).slice(0,3)));
+  const others=DIGRAPHS.filter(x=>x!==v);
+  const share=others.filter(x=>[...x].some(ch=>v.indexOf(ch)>=0));
+  const rest=others.filter(x=>share.indexOf(x)<0);
+  const pick=shuffle(share).slice(0,3);
+  pick.push(...shuffle(rest).slice(0,3-pick.length));
+  return shuffle([v].concat(pick));
+}
+function renderL1(it,tok){
+  const mode=zhMode(it,1);let zhUsed=false,zhOn=mode==="show";
+  const parts=parseWord(it.ans.toLowerCase());
+  const slots=parts.map((p,i)=>p.v?i:-1).filter(i=>i>=0);
+  let cur=0,mistakes=0,slotMiss=0,assist=false,finished=false;
+  stage('<div class="card"><div class="tag">🎧 聽一聽，補上母音</div><div class="word" id="word"></div>'+
+    '<div class="sent" lang="en" style="font-size:clamp(16px,4.6vw,20px);color:var(--sub)">'+esc(it.pre)+"____"+esc(it.post)+'</div>'+
+    '<div class="zh" id="zh" lang="zh-Hant"></div></div>'+
+    '<div class="tiles" id="tiles"></div>');
+  const showZh=()=>{zhOn=true;$("#zh").innerHTML="<b>"+esc(it.zw)+"</b>　"+esc(it.zs);};
+  if(zhOn)showZh();
+  const wd=$("#word"),tiles=$("#tiles");
+  const paint=()=>{
+    wd.innerHTML="";
+    parts.forEach((p,i)=>{
+      const s=document.createElement("span");
+      if(p.c){s.className="c";s.textContent=p.c;}
+      else{const k=slots.indexOf(i);s.className="slot"+(k<cur?" done":k===cur?" act":"");s.textContent=k<cur?p.v:"";}
+      wd.appendChild(s);
+    });
+  };
+  const load=()=>{
+    tiles.innerHTML="";if(cur>=slots.length)return;
+    const want=parts[slots[cur]].v;slotMiss=0;
+    slotOptions(want).forEach(o=>{
+      const b=document.createElement("button");b.className="opt";b.textContent=o;b.lang="en";
+      b.onclick=()=>{
+        if(finished)return;
+        if(o===want){
+          sfx.tick();cur++;paint();
+          if(cur>=slots.length){
+            finished=true;tiles.innerHTML="";showZh();
+            const ok=mistakes<=1;
+            finishQ(ok,mistakes===0&&!assist&&!zhUsed);
+            if(ok){speak(it.ans,.8);advance(tok,1700);}
+            else{showNext(tok);speak(it.ans,.7,()=>{if(sid===tok)speak(it.text,.9);});}
+          }else load();
+        }else{
+          mistakes++;slotMiss++;b.classList.add("no");b.disabled=true;sfx.no();
+          if(slotMiss>=2){assist=true;[...tiles.children].forEach(x=>{if(x.textContent===want)x.classList.add("ok");});}
+        }
+      };
+      tiles.appendChild(b);
+    });
+  };
+  paint();load();
+  speak(it.ans,.75,()=>{if(sid===tok)speak(it.text,.9);});
+  const foot=[{t:"🔊",fn:()=>speak(it.ans,.85)},{t:"🐢",fn:()=>speak(it.ans,.55)},{t:"📖",fn:()=>speak(it.text,.9)}];
+  if(mode==="btn")foot.push(zhBtn(()=>{zhUsed=true;showZh();}));
+  setFoot(foot);
+}
+
+/* ---------- 第 2 關:句子重組(4~5 個語塊) ---------- */
+function renderL2(it,tok){
+  const mode=zhMode(it,2);let zhUsed=false,zhOn=mode==="show";
+  const ch=it.chunks;let step=0,mistakes=0,stepMiss=0,assist=false,finished=false;
+  let order=shuffle(ch.map((c,i)=>i));
+  for(let t=0;t<6&&order.every((o,i)=>o===i);t++)order=shuffle(order);
+  stage('<div class="card"><div class="tag">🧩 按順序點出句子</div><div class="built" id="built" lang="en"></div><div class="zh" id="zh" lang="zh-Hant"></div></div><div class="bank" id="bank"></div>');
+  const showZh=()=>{zhOn=true;$("#zh").innerHTML=esc(it.zs);};
+  if(zhOn)showZh();
+  const bank=$("#bank"),built=$("#built");
+  order.forEach(oi=>{
+    const b=document.createElement("button");b.className="chunk";b.textContent=ch[oi];b.lang="en";
+    b.onclick=()=>{
+      if(finished||b.classList.contains("used"))return;
+      if(ch[oi]===ch[step]){
+        sfx.tick();b.classList.add("used");
+        const s=document.createElement("span");s.textContent=ch[oi];built.appendChild(s);
+        step++;stepMiss=0;[...bank.children].forEach(x=>x.classList.remove("hint"));
+        if(step>=ch.length){
+          finished=true;showZh();
+          const ok=mistakes<=2;
+          finishQ(ok,mistakes===0&&!assist&&!zhUsed);
+          if(ok){showNext(tok);speak(it.text,.9,()=>{if(sid===tok)advance(tok,350);});}
+          else{showNext(tok);speak(it.text,.9);}
+        }
+      }else{
+        mistakes++;stepMiss++;b.classList.remove("no");void b.offsetWidth;b.classList.add("no");sfx.no();
+        if(stepMiss>=2){assist=true;[...bank.children].forEach(x=>{if(!x.classList.contains("used")&&x.textContent===ch[step])x.classList.add("hint");});}
+      }
+    };
+    bank.appendChild(b);
+  });
+  if((P.pts[it.id]||0)<4)speak(it.text,.9);
+  const foot=[{t:"🔊",fn:()=>speak(it.text,.9)},{t:"🐢",fn:()=>speak(it.text,.6)}];
+  if(mode==="btn")foot.push(zhBtn(()=>{zhUsed=true;showZh();}));
+  setFoot(foot);
+}
+
+/* ---------- 第 3 關:例句選擇(直接朗讀整句,答案不遮) ---------- */
+function renderL3(it,tok){
+  let zhUsed=false,done=false;
+  const opts=shuffle([it.ans].concat(shuffle(it.d).slice(0,2)));
+  stage('<div class="card"><div class="tag">🎯 聽一聽，選出正確的字</div><div class="sent" lang="en">'+esc(it.pre)+'<span class="blank" id="bl">&nbsp;</span>'+esc(it.post)+'</div><div class="zh" id="zh" lang="zh-Hant"></div></div><div class="opts" id="opts"></div>');
+  const showZh=()=>{$("#zh").innerHTML="<b>"+esc(it.zw)+"</b>　"+esc(it.zs);};
+  const box=$("#opts");
+  opts.forEach(o=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=o;b.lang="en";
+    b.onclick=()=>{
+      if(done)return;done=true;
+      [...box.children].forEach(x=>{x.disabled=true;if(x.textContent===it.ans)x.classList.add("ok");});
+      const bl=$("#bl");bl.textContent=it.ans;bl.classList.add("fill");
+      if(o===it.ans){finishQ(true,!zhUsed);advance(tok,1300);}
+      else{b.classList.add("no");showZh();finishQ(false,false);showNext(tok);speak(it.text,.9);}
+    };
+    box.appendChild(b);
+  });
+  speak(it.text,.9);
+  setFoot([{t:"🔊",fn:()=>speak(it.text,.9)},{t:"🐢",fn:()=>speak(it.text,.6)},zhBtn(()=>{zhUsed=true;showZh();})]);
+}
+
+/* ---------- 一關結束 / 成績卡 ---------- */
+function timeMsg(run){
+  const act=fmtDur(run.ms);
+  if(run.guess){
+    const diff=run.guess*60000-run.ms;
+    if(diff>0)return "你猜 "+run.guess+" 分鐘，只花了 "+act+"，比想像的少 "+fmtDur(diff)+"！";
+    return "你猜 "+run.guess+" 分鐘，實際用了 "+act+"。每一分鐘的專心都有收穫！";
+  }
+  return "這一關只花了 "+act+"，比想像中更快完成！";
+}
+function lvRows(){
+  return [1,2,3].map(l=>{
+    const rs=P.runs.filter(r=>r.lvl===l);
+    if(!rs.length)return '<div class="rr"><span>第 '+l+' 關 '+LV[l].name+'</span><b style="color:var(--sub)">還沒玩</b></div>';
+    const best=Math.max.apply(null,rs.map(r=>r.ok)),ms=rs.reduce((a,r)=>a+r.ms,0);
+    return '<div class="rr"><span>第 '+l+' 關 '+LV[l].name+'<br><small>練習 '+rs.length+' 次・'+fmtDur(ms)+'</small></span><b>'+starsOf(P.best[l])+'<br>'+best+' / 10 題</b></div>';
+  }).join("")+recycleRow();
+}
+function recycleRow(){
+  const rs=P.runs.filter(r=>r.lvl===4),wn=wrongItems().length;
+  let st;
+  if(wn>0)st='<b style="color:#D7263D">📝 還有 '+wn+' 題待回收</b>';
+  else if(rs.length)st='<b style="color:var(--green)">✅ 已完成・錯題清空</b>';
+  else st='<b style="color:var(--sub)">目前沒有錯題</b>';
+  const sub=rs.length?'<br><small>回收 '+rs.length+' 次・最近 '+rs[rs.length-1].ok+' / '+rs[rs.length-1].n+'</small>':'';
+  return '<div class="rr"><span>加關 錯題回收'+sub+'</span>'+st+'</div>';
+}
+function cardHTML(run){
+  const today=dstr(),tr=P.runs.filter(r=>r.d===today);
+  const tOk=tr.reduce((a,r)=>a+r.ok,0),tN=tr.reduce((a,r)=>a+r.n,0),tMs=tr.reduce((a,r)=>a+r.ms,0);
+  const stamp=run?run.t:Date.now();
+  const code=mkCode([P.cls,P.seat,P.name,dstr(stamp),P.earned,P.ok,Math.round(P.totalMs/1000)].join("|"));
+  const row=(a,b)=>'<div class="rr"><span>'+a+'</span><b>'+b+'</b></div>';
+  return '<div class="rcard"><h3>📋 練習紀錄卡</h3><div class="rows">'+
+    row("班級座號姓名",esc(P.cls)+" "+esc(P.seat)+"號 "+esc(P.name))+row("時間",tstr(stamp))+
+    (run?'<div class="sec-t">這一關</div>'+row(LV[run.lvl].name,run.ok+" / "+run.n+" 題")+row("用時",fmtDur(run.ms))+row("本關金幣","🪙 +"+run.coins):'')+
+    '<div class="sec-t">三關成績(最佳)</div>'+lvRows()+
+    '<div class="sec-t">今天</div>'+row("答對",tOk+" / "+tN+" 題")+row("練習時間",fmtDur(tMs))+
+    '<div class="sec-t">累計</div>'+row("總練習時間",fmtDur(P.totalMs))+row("金幣","🪙 "+P.coins)+row("圖鑑","📖 "+P.unlocked.length+" / "+COMPS.length)+
+    row("驗證碼",'<span class="code">'+code+'</span>')+'</div></div>';
+}
+function endLevel(){
+  G.running=false;sfx.fin();try{speechSynthesis.cancel();}catch(e){}
+  const n=G.ok,N=G.n,pc=n/N,stars=pc>=.9?3:pc>=.7?2:1;
+  const run={t:Date.now(),d:dstr(),lvl:G.lvl,ok:n,n:N,ms:G.ms,coins:G.coins,guess:G.guess};
+  P.runs.push(run);if(P.runs.length>120)P.runs.shift();
+  P.best[G.lvl]=Math.max(P.best[G.lvl]||0,stars);saveDb();
+  burst(["🎉","⭐","✨","🪙","🎊"],26);
+  const lv=G.lvl,canOpen=P.coins>=UNLOCK_COST;
+  const msg=pc>=.9?"太強了！這關幾乎全對！":pc>=.7?"很棒！再練一次就更穩了！":pc>=.4?"有進步！錯的地方就是你變強的機會。":"勇敢練習就是成功的第一步，再試一次吧！";
+  const weak=G.wrong.slice(0,3).map(w=>'<div><span class="en" lang="en">'+(lv===1||(lv===4&&w.k==="w")?esc(w.ans):esc(w.pre)+'<u>'+esc(w.ans)+'</u>'+esc(w.post))+'</span> <span lang="zh-Hant" style="color:var(--sub)">'+esc(w.zw)+'</span></div>').join("");
+  $("#result").innerHTML=
+    '<div class="rtop"><div class="mas happy" id="rmas"></div><h2>'+(lv===4?'錯題回收完成！':'第 '+lv+' 關完成！')+'</h2></div>'+
+    '<div class="stars">'+starsOf(stars)+'</div>'+
+    '<div class="tmsg">'+esc(msg)+'<br>'+esc(timeMsg(run))+'</div>'+
+    cardHTML(run)+
+    (weak?'<div class="card weak"><b>下次先看看這幾個：</b>'+weak+'</div>':'')+
+    '<div style="text-align:center;font-size:15px;color:var(--sub)">📸 可以截圖上面的紀錄卡給老師</div>'+
+    (canOpen?'<button class="btn pulse" id="rDex">🔓 你有 '+P.coins+' 枚金幣，去解鎖畫具！</button>':'')+
+    (lv<3?'<button class="btn go" id="rNext">下一關：第 '+(lv+1)+' 關 →</button>':lv===3?(wrongItems().length?'<button class="btn go" id="rNext">♻️ 去錯題回收（'+wrongItems().length+' 題）</button>':'<button class="btn go" id="rNext">🎉 全部完成！回首頁</button>'):'<button class="btn go" id="rNext">'+(wrongItems().length?'還有 '+wrongItems().length+' 題，再回收一次 →':'🎉 錯題清空！回首頁')+'</button>')+
+    (lv===4?'':'<button class="btn sec" id="rAgain">再玩一次這一關</button>')+
+    '<button class="link" id="rHome">回首頁</button>';
+  setMas($("#rmas"),"happy");
+  if($("#rDex"))$("#rDex").onclick=openDex;
+  $("#rNext").onclick=()=>{if(lv<3)startLevel(lv+1);else if((lv===3||lv===4)&&wrongItems().length)startLevel(4);else{renderHome();show("home");}};
+  if($("#rAgain"))$("#rAgain").onclick=()=>startLevel(lv);
+  $("#rHome").onclick=()=>{renderHome();show("home");};
+  show("result");$("#result").scrollTop=0;
+}
+function renderReport(){
+  $("#report").innerHTML='<div class="rtop"><h2>📋 我的成績單</h2></div>'+cardHTML(null)+
+   '<div style="text-align:center;font-size:15px;color:var(--sub)">📸 截圖這個畫面給老師。驗證碼只是提醒，請誠實練習喔！</div>'+
+   '<button class="btn sec" id="repBack">← 回首頁</button>';
+  $("#repBack").onclick=()=>{renderHome();show("home");};
+}
+
+/* ---------- 電子零件圖鑑 ---------- */
+function openDex(){renderDex();show("dex");}
+$("#dback").onclick=()=>{$("#modal").classList.remove("on");renderHome();show("home");};
+function renderDex(){
+  $("#dcount").textContent=P.unlocked.length+"/"+COMPS.length;
+  $("#dcoin").textContent=P.coins;
+  $("#dhint").textContent="答對一題 +1 🪙，解開一個畫具要 "+UNLOCK_COST+" 🪙。點一下神祕畫具試試看！";
+  $("#dgrid").innerHTML=COMPS.map((c,i)=>{
+    const open=P.unlocked.indexOf(c.id)>=0;
+    return '<button class="dc '+(open?'open':'lock')+'" data-i="'+i+'"><span class="no">#'+pad(i+1)+'</span><div class="ic">'+c.svg+'</div>'+
+      (open?'<b lang="en">'+esc(c.en)+'</b><small lang="zh-Hant">'+esc(c.zh)+'</small>':'<b>? ? ?</b><small>&nbsp;</small><span class="q">?</span>')+'</button>';
+  }).join("");
+  $("#dgrid").querySelectorAll(".dc").forEach(b=>b.onclick=()=>openComp(+b.dataset.i,b));
+}
+let modalTok=0;
+function closeModal(){modalTok++;$("#modal").classList.remove("on");try{speechSynthesis.cancel();}catch(e){}}
+$("#modal").onclick=e=>{if(e.target.id==="modal")closeModal();};
+function openComp(i,btn){
+  const c=COMPS[i],open=P.unlocked.indexOf(c.id)>=0;
+  if(!open&&P.coins<UNLOCK_COST){
+    sfx.no();if(btn){btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");}
+    $("#dhint").textContent="還差 "+(UNLOCK_COST-P.coins)+" 枚金幣就能解開，繼續加油！💪";
+    return;
+  }
+  modalTok++;const body=$("#mbody");
+  body.innerHTML='<button class="x" id="mx" aria-label="關閉">✕</button><div class="mic '+(open?'':'sil')+'" id="mic">'+c.svg+(open?'':'<div class="mq" id="mq">?</div>')+'</div><div id="minfo"></div><div id="mact"></div>';
+  $("#mx").onclick=closeModal;
+  const info=$("#minfo"),act=$("#mact");
+  const paintOpen=()=>{
+    info.innerHTML='<h3>'+esc(c.en)+'</h3><div class="zz" lang="zh-Hant">'+esc(c.zh)+'</div><p class="en" lang="en">'+esc(c.de)+'</p><p lang="zh-Hant">'+esc(c.dz)+'</p>';
+    act.innerHTML='<button class="btn" id="mSay">🔊 聽發音</button>';
+    const sb=act.querySelector("#mSay");if(sb)sb.onclick=()=>speak(c.en+". "+c.de,.85);
+  };
+  $("#modal").classList.add("on");
+  if(open){paintOpen();return;}
+  info.innerHTML='<h3>? ? ?</h3><p lang="zh-Hant">神祕畫具 #'+pad(i+1)+'<br>用 '+UNLOCK_COST+' 枚金幣解開它！</p>';
+  act.innerHTML='<button class="btn go" id="mGo">🪙 '+UNLOCK_COST+'　解開！</button><button class="btn sec" id="mNo">再想想</button>';
+  $("#mNo").onclick=closeModal;
+  $("#mGo").onclick=()=>{
+    if(P.coins<UNLOCK_COST)return;
+    P.coins-=UNLOCK_COST;P.unlocked.push(c.id);saveDb();
+    sfx.unlock();burst(["✨","⭐","🎉","🪙","🔓"],28);
+    const mic=$("#mic");mic.classList.remove("sil");mic.classList.add("pop");const q=$("#mq");if(q)q.style.opacity=0;
+    const mt=++modalTok;
+    setTimeout(()=>{if(mt!==modalTok||!$("#modal").classList.contains("on"))return;paintOpen();speak(c.en,.8,()=>{if(mt===modalTok)speak(c.de,.85);});},500);
+    renderDex();
+  };
+}
+
+/* ---------- 單字片語複習 ---------- */
+let revTab="v";
+function openReview(){renderReview();show("review");}
+$("#rvback").onclick=()=>{try{speechSynthesis.cancel();}catch(e){}renderHome();show("home");};
+function renderReview(){
+  $("#rvtabs").innerHTML=TABS.map(t=>'<button class="tab'+(revTab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>').join("");
+  $("#rvtabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{revTab=b.dataset.t;renderReview();$("#rvlist").scrollTop=0;});
+  $("#rvlist").innerHTML=REVIEW.filter(r=>r.t===revTab).map((r,i)=>{
+    const it=ITEMS.find(x=>x.id===r.ex);
+    return '<div class="rv"><div class="m"><div class="w" lang="en">'+esc(r.en)+'</div><div class="z" lang="zh-Hant">'+esc(r.zh)+'</div>'+
+      (r.forms.length?'<div class="f" lang="en">'+r.forms.map(esc).join(" → ")+'</div>':'')+
+      (it?'<div class="ex" lang="en">'+esc(it.pre)+'<mark class="hl">'+esc(it.ans)+'</mark>'+esc(it.post)+'</div><div class="exz" lang="zh-Hant">'+esc(it.zs)+'</div>':'')+
+      '</div><div class="bt"><button class="sq" data-w="'+i+'" aria-label="聽單字">🔊</button>'+(it?'<button class="sq" data-s="'+i+'" aria-label="聽句子">🗣</button>':'')+'</div></div>';
+  }).join("");
+  const list=REVIEW.filter(r=>r.t===revTab);
+  $("#rvlist").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>speak(list[+b.dataset.w].en,.8));
+  $("#rvlist").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const it=ITEMS.find(x=>x.id===list[+b.dataset.s].ex);speak(it.text,.9);});
+}
+
+/* ---------- 啟動 ---------- */
+if(db.last&&db.profiles[db.last]){P=db.profiles[db.last];P.wrong=P.wrong||[];renderHome();show("home");}
+else show("reg");
+window.__t={ITEMS:ITEMS,WORDS:WORDS,COMPS:COMPS,G:()=>G,P:()=>P,UNLOCK_COST:UNLOCK_COST};
+})();
+</script>
+</body>
+</html>
